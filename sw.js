@@ -7,7 +7,7 @@
 // build.py rewrites this line with each build's version. That changes sw.js itself, which is
 // what browsers (Safari 12 especially) compare to notice a new version, and the ?v= keeps
 // precache.js from coming out of a stale HTTP cache.
-importScripts('precache.js?v=4448fa097deb');
+importScripts('precache.js?v=dd5365ff5ba7');
 
 var CACHE = 'bwr-zines-' + self.PRECACHE.version;
 

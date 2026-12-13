@@ -14,6 +14,77 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/new-machines.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
+<script>
+/* Self-check for the real iPad: open the app with ?check (or hit any script error) and a panel at
+   the bottom says what loaded, what failed and how far the offline save got. Plain ES5 on purpose,
+   and first in the page, so it still reports when a later script fails to run on old Safari. */
+(function () {
+  var errors = [], sw = 'checking', want = /[?&]check\b/.test(location.search);
+  function file(src) { return String(src || '').split('/').pop().split('?')[0]; }
+  window.onerror = function (msg, src, line, col) {
+    errors.push(msg + (src ? ' (' + file(src) + ' line ' + line + (col ? ':' + col : '') + ')' : ''));
+    paint();
+  };
+  var badImages = [];
+  window.addEventListener('error', function (e) {   // files that fail to load (scripts, styles, pictures)
+    var t = e.target;
+    if (!t || t === window || !t.tagName) return;
+    if (t.tagName === 'IMG') { badImages.push(file(t.src)); } else { errors.push('Could not load ' + file(t.src || t.href)); }
+    paint();
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e.reason; errors.push('Promise: ' + (r && r.message ? r.message : String(r))); paint();
+  });
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function row(ok, label, text) {
+    return '<div><b style="color:' + (ok === true ? '#080' : ok === false ? '#c00' : '#000') + '">' +
+      (ok === true ? 'OK ' : ok === false ? 'NO ' : '') + esc(label) + ':</b> ' + esc(text) + '</div>';
+  }
+  function paint() {
+    if ((!want && !errors.length && !badImages.length) || !document.body) return;
+    var box = document.getElementById('check');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'check';
+      box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;max-height:55%;overflow:auto;' +
+        'background:#fff;color:#000;font:14px/1.45 Helvetica,Arial,sans-serif;padding:10px 14px 14px;' +
+        'text-transform:none;letter-spacing:0;-webkit-user-select:text;user-select:text;';
+      document.body.appendChild(box);
+    }
+    var m = navigator.userAgent.match(/OS (\d+)_(\d+)(?:_(\d+))? like Mac/);
+    var covers = document.querySelectorAll('#row img').length;
+    var html = '<div style="font-weight:bold;margin-bottom:4px">BWR Zines self-check</div>' +
+      row(null, 'Device', m ? 'iOS ' + m[1] + '.' + m[2] + (m[3] ? '.' + m[3] : '') + (navigator.standalone ? ', Home Screen app' : ', Safari') : navigator.userAgent) +
+      row(!!window.BWR_ZINES, 'Zine list', window.BWR_ZINES ? window.BWR_ZINES.length + ' zines' : 'did not load') +
+      row(!!(window.St && window.St.PageFlip), 'Page turner', window.St && window.St.PageFlip ? 'loaded' : 'did not load') +
+      row(covers > 0, 'Shelf', covers + ' covers') +
+      row(/saved|active/.test(sw) ? true : /fail|not supported|error/.test(sw) ? false : null, 'Offline save', sw);
+    if (badImages.length) html += row(false, 'Pictures', badImages.length + ' failed to load, e.g. ' + badImages.slice(0, 3).join(', '));
+    for (var i = 0; i < errors.length; i++) html += row(false, 'Error', errors[i]);
+    if (!errors.length) html += row(true, 'Errors', 'none');
+    box.innerHTML = html;
+  }
+  function checkSW() {
+    if (!('serviceWorker' in navigator) || !window.caches) { sw = 'not supported by this browser'; paint(); return; }
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) { sw = 'not started'; return; }
+      var w = reg.installing || reg.waiting || reg.active;
+      sw = reg.installing ? 'saving (keep the app open)' : reg.waiting ? 'new version waiting' : reg.active ? 'active' : 'failed';
+      if (w && !w.bwrWatched) {
+        w.bwrWatched = true;
+        w.addEventListener('statechange', function () { if (w.state === 'redundant') errors.push('Offline save stopped (the worker failed to install)'); });
+      }
+      return caches.keys().then(function (keys) {
+        var mine = keys.filter(function (k) { return k.indexOf('bwr-zines-') === 0; });
+        if (!mine.length) return;
+        return caches.open(mine[mine.length - 1]).then(function (c) { return c.keys(); }).then(function (entries) {
+          if (reg.active && !reg.installing) sw = 'saved, ' + entries.length + ' files (' + mine[mine.length - 1].replace('bwr-zines-', 'version ') + ')';
+        });
+      });
+    }).then(paint, function (e) { sw = 'error: ' + (e && e.message ? e.message : e); paint(); });
+  }
+  window.addEventListener('load', function () { paint(); checkSW(); setInterval(checkSW, 3000); });
+})();
+</script>
 </head>
 <body>
 
