@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="BWR Zines">
+<meta name="theme-color" content="#000000">
+<meta name="format-detection" content="telephone=no">
+<title>BWR Zines</title>
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/new-machines.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<main id="shelf" class="shelf">
+  <header class="s-head">
+    <h1 class="head">Zines</h1>
+    <p class="obl mid">Bad Without Reason</p>
+  </header>
+  <div class="s-row" id="row"></div>
+  <p class="s-status obl mid" id="status"></p>
+</main>
+
+<section id="reader" class="reader" hidden>
+  <header class="r-bar">
+    <button class="r-back obl" type="button" data-back>&larr; Zines</button>
+    <div class="r-title"><span class="head" data-title></span><span class="obl mid" data-sub></span></div>
+    <button class="r-zoom obl" type="button" data-zoom>Zoom</button>
+    <span class="r-count obl" data-count></span>
+  </header>
+  <div class="r-stage">
+    <button class="r-prev" type="button" aria-label="Previous page"><span class="obl">Prev</span></button>
+    <div class="r-book"></div>
+    <button class="r-next" type="button" aria-label="Next page"><span class="obl">Next</span></button>
+  </div>
+  <nav class="r-strip" aria-label="Pages"></nav>
+</section>
+
+<section id="zoom" class="zoom" hidden>
+  <header class="z-bar">
+    <span class="obl" data-zlabel></span>
+    <span class="z-hint obl mid">Pinch, drag, double-tap</span>
+    <button class="z-close obl" type="button" data-zclose>Close &#x2715;</button>
+  </header>
+  <div class="z-view"><div class="z-pages"></div></div>
+</section>
+
+<p id="fail" class="fail obl" hidden>The reader didn't load. Check the connection and reopen the app.</p>
+
+<script src="zines.js"></script>
+<script src="vendor/page-flip.browser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
